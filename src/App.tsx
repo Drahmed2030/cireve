@@ -4,6 +4,7 @@ import Home from './views/Home'
 import Studio from './views/Studio'
 import Viewer from './views/Viewer'
 import Folio from './views/Folio'
+import Directory from './views/Directory'
 
 export default function App() {
   return (
@@ -12,6 +13,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/studio" element={<Studio />} />
         <Route path="/p" element={<Viewer />} />
+        <Route path="/directory" element={<Directory />} />
         <Route path="/folio" element={<Folio />} />
         <Route path="*" element={<Home />} />
       </Route>

@@ -16,6 +16,7 @@ export default function Layout() {
             <span className="font-display text-2xl tracking-[.28em] gold-text">CIREVE</span>
           </Link>
           <nav className="hidden sm:flex items-center">
+            <NavLink to="/directory" className={active}>{t('Maisons', 'الدليل')}</NavLink>
             <NavLink to="/studio" className={active}>{t('Maison Studio', 'استوديو الدار')}</NavLink>
             <NavLink to="/folio" className={active}>{t('My Folio', 'مجلّدي')}</NavLink>
           </nav>
@@ -27,7 +28,8 @@ export default function Layout() {
           </button>
         </div>
         <nav className="sm:hidden flex justify-center gap-2 pb-2">
-          <NavLink to="/studio" className={active}>{t('Maison Studio', 'استوديو الدار')}</NavLink>
+          <NavLink to="/directory" className={active}>{t('Maisons', 'الدليل')}</NavLink>
+            <NavLink to="/studio" className={active}>{t('Maison Studio', 'استوديو الدار')}</NavLink>
           <NavLink to="/folio" className={active}>{t('My Folio', 'مجلّدي')}</NavLink>
         </nav>
       </header>

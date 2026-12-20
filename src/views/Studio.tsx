@@ -6,20 +6,22 @@ import CardView from '../components/CardView'
 import ShareBlock from '../components/ShareBlock'
 import TemplateIcon from '../components/TemplateIcon'
 import BackupPanel from '../components/BackupPanel'
-import { FLAGSHIP, OTHERS, TEMPLATES, demoData, type FieldDef } from '../schemas/templates'
+import { FLAGSHIP, OTHERS, TEMPLATES, UNITS_AR, demoData, type FieldDef } from '../schemas/templates'
 import { computeJewelry } from '../lib/compute'
 import { buildBody, encodeCard, issueCard, shareUrl } from '../lib/payload'
 import { compressPhoto } from '../lib/image'
 import { printCard, saveCardPng } from '../lib/export'
+import { CITIES, type DirectoryEntry } from '../data/directory'
+import { searchDirectory } from '../lib/directory'
 import * as vault from '../lib/vault'
 import type { CardValue, MaisonProfile, SignedCard, StoredKeys, TemplateId } from '../lib/types'
 
 const DEFAULT_PROFILE: MaisonProfile = { name: '', city: '', goldRate: 312, currency: 'SAR', circle: [] }
 
 function Field({ f, value, onChange }: { f: FieldDef; value: CardValue | undefined; onChange: (v: CardValue) => void }) {
-  const { l } = usePrefs()
+  const { l, lang } = usePrefs()
   const v = value ?? ''
-  const label = <label className="lbl">{l(f.label)}{f.unit ? ` (${f.unit})` : ''}</label>
+  const label = <label className="lbl">{l(f.label)}{f.unit ? ` (${lang === 'ar' ? (UNITS_AR[f.unit] ?? f.unit) : f.unit})` : ''}</label>
   if (f.type === 'select')
     return <div>{label}<select className="input" value={String(v)} onChange={(e) => onChange(e.target.value)}>{f.options!.map((o) => <option key={o.value} value={o.value}>{l(o.label)}</option>)}</select></div>
   if (f.type === 'textarea')
@@ -106,6 +108,34 @@ function FormulaVault({ pin, setPin }: { pin: string | null; setPin: (p: string 
   )
 }
 
+/** Searchable one-tap picker over the curated directory; manual entry stays available. */
+function PartnerPicker({ city, onPick }: { city: string; onPick: (name: string, city: string) => void }) {
+  const { t, l, lang } = usePrefs()
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState(false)
+  const home = CITIES.find((c) => c.id.toLowerCase() === city.trim().toLowerCase() || c.ar === city.trim())?.id
+  const list = useMemo(() => searchDirectory({ q, city: home ?? 'all' }).slice(0, 6), [q, home])
+  return (
+    <div className="relative sm:col-span-2">
+      <input className="input" value={q} onChange={(e) => { setQ(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
+        placeholder={t('Pick from Curated Directory… (or type below)', 'اختاري من الدليل المختار… (أو اكتبي أدناه)')} aria-label={t('Search directory', 'ابحث في الدليل')} />
+      {open && list.length > 0 && (
+        <ul className="absolute z-10 mt-1 w-full panel p-1 max-h-60 overflow-auto" role="listbox">
+          {list.map((e: DirectoryEntry) => (
+            <li key={e.id}>
+              <button type="button" className="w-full text-start px-3 py-2 rounded-lg hover:bg-black/5 text-sm" onMouseDown={(ev) => ev.preventDefault()}
+                onClick={() => { onPick(e.name.en, e.cities.includes(home!) ? home! : e.cities[0] ?? city); setQ(''); setOpen(false) }}>
+                <span className="font-semibold">{l(e.name)}</span>
+                <span className="text-xs ms-2" style={{ color: 'var(--muted)' }}>{e.cities.slice(0, 3).map((c) => lang === 'ar' ? CITIES.find((x) => x.id === c)!.ar : c).join(' · ')}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 export default function Studio() {
   const { t, l, date } = usePrefs()
   const [params] = useSearchParams()
@@ -113,7 +143,10 @@ export default function Studio() {
   const [profile, setProfile] = useState<MaisonProfile>(DEFAULT_PROFILE)
   const [keys, setKeys] = useState<StoredKeys | null>(null)
   const [tid, setTid] = useState<TemplateId>(() => (params.get('t') as TemplateId) in TEMPLATES ? (params.get('t') as TemplateId) : 'jewelry')
-  const [data, setData] = useState<Record<string, CardValue>>({})
+  const [data, setData] = useState<Record<string, CardValue>>(() => {
+    const id = params.get('t') as TemplateId
+    return params.get('demo') === '1' && id in TEMPLATES ? demoData(id) : {}
+  })
   const [pin, setPin] = useState<string | null>(null)
   const [issued, setIssued] = useState<{ card: SignedCard } | null>(null)
   const [history, setHistory] = useState<vault.IssuedRecord[]>([])
@@ -222,6 +255,7 @@ export default function Studio() {
               <div className="grid sm:grid-cols-2 gap-3 mt-2">
                 {[0, 1].map((i) => (
                   <div key={i} className="grid grid-cols-2 gap-2 sm:col-span-2">
+                    <PartnerPicker city={profile.city} onPick={(name, c) => setCircle(i, { name, city: c })} />
                     <input className="input" placeholder={t('Partner Maison', 'الدار الشريكة')} value={profile.circle[i]?.name ?? ''} onChange={(e) => setCircle(i, { name: e.target.value })} />
                     <input className="input" placeholder={t('City', 'المدينة')} value={profile.circle[i]?.city ?? ''} onChange={(e) => setCircle(i, { city: e.target.value })} />
                   </div>

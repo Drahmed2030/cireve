@@ -195,6 +195,9 @@ export const TEMPLATES: Record<TemplateId, TemplateDef> = {
   },
 }
 
+/** Arabic display names for field units. */
+export const UNITS_AR: Record<string, string> = { g: 'جم', min: 'دقيقة', days: 'أيام', h: 'ساعات', months: 'شهرًا', cm: 'سم', ml: 'مل' }
+
 export const FLAGSHIP: TemplateId[] = ['jewelry', 'salon', 'couture']
 export const OTHERS: TemplateId[] = ['suits', 'perfume', 'limousine', 'accessories']
 export const ALL_IDS = Object.keys(TEMPLATES) as TemplateId[]

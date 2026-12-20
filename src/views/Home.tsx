@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, EyeOff, Eye, ShieldCheck, Smartphone, Lock, HeartHandshake, PenLine } from 'lucide-react'
+import { ArrowRight, Compass, EyeOff, Eye, ShieldCheck, Smartphone, Lock, HeartHandshake, PenLine } from 'lucide-react'
 import { usePrefs } from '../i18n'
 import { HeroSeal } from '../components/Brand'
 import CardView from '../components/CardView'
 import TemplateIcon from '../components/TemplateIcon'
-import { TEMPLATES, OTHERS, demoData } from '../schemas/templates'
+import { TEMPLATES, OTHERS, ALL_IDS, demoData } from '../schemas/templates'
 import { generateMaisonKeys, verifyCard } from '../lib/crypto'
 import { buildBody, issueCard, stripPrices } from '../lib/payload'
 import type { SignedCard, TemplateId } from '../lib/types'
@@ -78,6 +78,16 @@ export default function Home() {
             </div>
           </div>
           <HeroSeal className="fade-up" />
+        </div>
+      </section>
+
+      {/* DISCOVER MAISONS — category pills open the filtered directory */}
+      <section className="max-w-6xl mx-auto px-4 pt-12 text-center">
+        <div className="flex items-center justify-center gap-2 text-sm font-semibold"><Compass className="w-4 h-4 gold-ink" />{t('Discover curated Maisons', 'اكتشفي الدور المختارة')}</div>
+        <div className="flex flex-wrap justify-center gap-2 mt-4">
+          {ALL_IDS.map((id) => (
+            <Link key={id} to={`/directory?cat=${id}`} className="btn !py-2 !px-4 !text-sm inline-flex items-center gap-2"><TemplateIcon name={TEMPLATES[id].icon} className="w-4 h-4" />{l(TEMPLATES[id].name)}</Link>
+          ))}
         </div>
       </section>
 

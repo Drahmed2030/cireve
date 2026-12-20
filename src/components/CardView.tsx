@@ -1,7 +1,7 @@
 import { forwardRef } from 'react'
 import { BadgeCheck, ShieldAlert, Lock } from 'lucide-react'
 import { usePrefs } from '../i18n'
-import { TEMPLATES, type FieldDef } from '../schemas/templates'
+import { TEMPLATES, UNITS_AR, type FieldDef } from '../schemas/templates'
 import type { SignedCard } from '../lib/types'
 import TemplateIcon from './TemplateIcon'
 
@@ -21,7 +21,6 @@ export function SealBadge({ verified, name, fp }: { verified: boolean; name: str
   )
 }
 
-const UNITS_AR: Record<string, string> = { g: 'جم', min: 'دقيقة', days: 'أيام', h: 'ساعات', months: 'شهرًا', cm: 'سم', ml: 'مل' }
 
 function Row({ f, value, cur }: { f: FieldDef; value: string | number; cur?: string }) {
   const { l, date, money, lang } = usePrefs()
