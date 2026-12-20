@@ -218,7 +218,7 @@ export default function Studio() {
                 <div><label className="lbl">{t('Currency', 'العملة')}</label><input className="input" value={profile.currency} onChange={(e) => setProf({ currency: e.target.value.toUpperCase().slice(0, 4) })} /></div>
                 <div><label className="lbl">{t("Today's gold buying rate / g (24K)", 'سعر شراء الذهب اليوم / جم (24)')}</label><input className="input num" type="number" value={profile.goldRate} onChange={(e) => setProf({ goldRate: Number(e.target.value) })} /></div>
               </div>
-              <div className="mt-4 text-xs tracking-widest uppercase" style={{ color: '#D4AF6A' }}>{t('Quiet Atelier Circle (optional, max 2)', 'دائرة التوصية الصامتة (اختياري، حد أقصى 2)')}</div>
+              <div className="mt-4 text-xs tracking-widest uppercase" style={{ color: 'var(--gold-ink)' }}>{t('Quiet Atelier Circle (optional, max 2)', 'دائرة التوصية الصامتة (اختياري، حد أقصى 2)')}</div>
               <div className="grid sm:grid-cols-2 gap-3 mt-2">
                 {[0, 1].map((i) => (
                   <div key={i} className="grid grid-cols-2 gap-2 sm:col-span-2">
@@ -237,10 +237,10 @@ export default function Studio() {
               <div className="font-semibold mb-3">{t('2 · Choose a Maison template', '٢ · اختاري قالب الدار')}</div>
               <div className="grid sm:grid-cols-3 gap-3">
                 {FLAGSHIP.map((id) => (
-                  <button key={id} onClick={() => pickTemplate(id)} className={`text-start p-3 rounded-xl border transition ${tid === id ? 'shadow-glow' : ''}`} style={{ borderColor: tid === id ? '#E8C988' : 'var(--line)' }}>
-                    <TemplateIcon name={TEMPLATES[id].icon} className="w-6 h-6 text-[#D4AF6A]" />
+                  <button key={id} onClick={() => pickTemplate(id)} className={`text-start p-3 rounded-xl border transition-colors duration-500 ease-out ${tid === id ? 'shadow-glow' : ''}`} style={{ borderColor: tid === id ? '#E8C988' : 'var(--line)' }}>
+                    <TemplateIcon name={TEMPLATES[id].icon} className="w-6 h-6 gold-ink" />
                     <div className="font-display text-lg mt-2 leading-tight">{l(TEMPLATES[id].name)}</div>
-                    <div className="text-[10px] tracking-widest uppercase mt-1" style={{ color: '#D4AF6A' }}>{t('Flagship', 'رئيسي')}</div>
+                    <div className="text-[10px] tracking-widest uppercase mt-1" style={{ color: 'var(--gold-ink)' }}>{t('Flagship', 'رئيسي')}</div>
                   </button>
                 ))}
               </div>
@@ -256,9 +256,9 @@ export default function Studio() {
             <section className="panel p-5">
               <div className="flex items-center mb-3">
                 <div className="font-semibold me-auto">{t('3 · Details', '٣ · التفاصيل')} — {l(tpl.name)}</div>
-                <button className="btn !py-1.5 !text-xs" onClick={() => { setData(demoData(tid)); setIssued(null) }}><Wand2 className="w-3.5 h-3.5" />{t('Luxury demo preset', 'قيم تجريبية فاخرة')}</button>
+                <button className="btn !py-1.5 !text-xs whitespace-nowrap shrink-0" onClick={() => { setData(demoData(tid)); setIssued(null) }}><Wand2 className="w-3.5 h-3.5" />{t('Demo preset', 'قيم تجريبية')}</button>
               </div>
-              <div className="grid sm:grid-cols-2 gap-3">
+              <div key={tid} className="grid sm:grid-cols-2 gap-3 wave-in">
                 {tpl.fields.filter((f) => !f.derived && !f.vault).map((f) => (
                   <Field key={f.key} f={f} value={merged[f.key]} onChange={(v) => setData((d) => ({ ...d, [f.key]: v }))} />
                 ))}
@@ -303,7 +303,7 @@ export default function Studio() {
               </>
             ) : (
               <div className="panel p-10 text-center" style={{ color: 'var(--muted)' }}>
-                <FileSignature className="w-10 h-10 mx-auto text-[#D4AF6A]" strokeWidth={1} />
+                <FileSignature className="w-10 h-10 mx-auto gold-ink" strokeWidth={1} />
                 <p className="font-display text-2xl mt-3" style={{ color: 'var(--ink)' }}>{t('Your sealed card appears here', 'ستظهر بطاقتك المختومة هنا')}</p>
                 <p className="text-sm mt-1">{t('Fill the details and seal — about 20 seconds.', 'املئي التفاصيل واختمي — نحو 20 ثانية.')}</p>
               </div>

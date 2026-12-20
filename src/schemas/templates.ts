@@ -7,6 +7,8 @@ export interface FieldDef {
   type: FieldType
   label: L
   unit?: string
+  /** rendered as N% (still financial: stripped by Hide Price) */
+  percent?: boolean
   /** price / deposit / valuation / rate — physically stripped when Hide Price is on */
   financial?: boolean
   /** filled by the engine (computeDerived), not typed */
@@ -67,7 +69,7 @@ export const TEMPLATES: Record<TemplateId, TemplateDef> = {
     ),
     fields: [
       { key: 'mode', type: 'select', label: t('Mode', 'النمط'), demo: 'tradein', options: [
-        { value: 'tradein', label: t('Trade-in (البدل)', 'بدل') }, { value: 'sale', label: t('Sale only', 'بيع فقط') }] },
+        { value: 'tradein', label: t('Trade-in', 'البدل') }, { value: 'sale', label: t('Sale only', 'بيع فقط') }] },
       money('rateBuy', 'Daily buying rate / g (24K)', 'سعر الشراء اليومي / جم (24)', 312),
       money('rateSell', 'Daily selling rate / g (24K)', 'سعر البيع اليومي / جم (24)', 318),
       num('oldWeight', 'Old gold weight', 'وزن الذهب القديم', 'g', 42.5),
@@ -77,7 +79,7 @@ export const TEMPLATES: Record<TemplateId, TemplateDef> = {
       num('newWeight', 'New piece gold weight', 'وزن ذهب القطعة الجديدة', 'g', 36),
       { key: 'newKarat', type: 'select', label: t('New piece karat', 'عيار القطعة الجديدة'), demo: '18', options: karats },
       money('makingPerGram', 'Making charge / g', 'المصنعية / جم', 35),
-      money('vatRate', 'VAT %', 'ضريبة القيمة المضافة %', 15),
+      money('vatRate', 'VAT rate', 'نسبة ضريبة القيمة المضافة', 15, { percent: true }),
       money('oldValue', 'Old gold value', 'قيمة الذهب القديم', undefined, { derived: true }),
       money('newGoldValue', 'New gold value', 'قيمة الذهب الجديد', undefined, { derived: true }),
       money('makingTotal', 'Making total', 'إجمالي المصنعية', undefined, { derived: true }),

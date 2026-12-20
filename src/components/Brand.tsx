@@ -1,7 +1,7 @@
 /** The sculpted champagne-gold CIREVE medallion, framed in refined luminous gold. */
 export function HeroSeal({ className = '' }: { className?: string }) {
   return (
-    <div className={`gold-frame ${className}`}>
+    <div className={`gold-frame sheen ${className}`}>
       <div className="inner">
         <img src="/cireve-logo.jpg" alt="CIREVE — royal wax-seal diamond medallion" className="w-full h-auto block" width={1280} height={720} />
       </div>

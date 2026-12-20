@@ -8,7 +8,7 @@ import TemplateIcon from './TemplateIcon'
 export function SealBadge({ verified, name, fp }: { verified: boolean; name: string; fp: string }) {
   const { t } = usePrefs()
   return verified ? (
-    <div className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 seal-glow" style={{ background: '#4E6B5C', color: '#fff' }}>
+    <div className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 seal-glow sheen" style={{ background: '#3F5A4B', color: '#fff' }}>
       <BadgeCheck className="w-4 h-4" />
       <span className="text-sm font-medium">{t('Sealed by', 'مختوم من')} {name}</span>
       <span className="num text-[11px] opacity-90">{fp.slice(0, 9)}</span>
@@ -21,11 +21,14 @@ export function SealBadge({ verified, name, fp }: { verified: boolean; name: str
   )
 }
 
+const UNITS_AR: Record<string, string> = { g: 'جم', min: 'دقيقة', days: 'أيام', h: 'ساعات', months: 'شهرًا', cm: 'سم', ml: 'مل' }
+
 function Row({ f, value, cur }: { f: FieldDef; value: string | number; cur?: string }) {
-  const { l, date, money } = usePrefs()
+  const { l, date, money, lang } = usePrefs()
   let shown: string
   if (f.type === 'date') shown = date(String(value))
   else if (f.type === 'select') shown = l(f.options?.find((o) => o.value === String(value))?.label ?? { en: String(value), ar: String(value) })
+  else if (f.percent && typeof value === 'number') shown = `${value}%`
   else if (f.financial && typeof value === 'number') shown = money(value, cur)
   else shown = String(value)
   const numeric = f.type === 'number' || f.type === 'date' || (f.type === 'select' && f.key.toLowerCase().includes('karat'))
@@ -34,7 +37,7 @@ function Row({ f, value, cur }: { f: FieldDef; value: string | number; cur?: str
       <dt className="text-[13px] muted shrink-0">{l(f.label)}</dt>
       <dd className={`text-end ${numeric ? 'num text-[1.05rem]' : 'text-[0.95rem] font-medium'}`}>
         {shown}
-        {f.unit && typeof value === 'number' ? <span className="muted text-xs font-normal"> {f.unit}</span> : null}
+        {f.unit && typeof value === 'number' ? <span className="muted text-xs font-normal"> {lang === 'ar' ? (UNITS_AR[f.unit] ?? f.unit) : f.unit}</span> : null}
       </dd>
     </div>
   )
@@ -56,7 +59,7 @@ const CardView = forwardRef<HTMLDivElement, Props>(function CardView({ card, ver
   const fields = tpl.fields.filter((f) => !f.vault && body.data[f.key] !== undefined)
   const cur = body.cur ?? (body.data.currency as string | undefined)
   return (
-    <div ref={ref} id="print-card" className="card-surface p-6 sm:p-8 w-full">
+    <div ref={ref} id="print-card" className="card-surface card-flourish card-hover p-6 sm:p-8 w-full">
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 muted text-xs tracking-widest uppercase">
@@ -74,7 +77,8 @@ const CardView = forwardRef<HTMLDivElement, Props>(function CardView({ card, ver
         <div className="mt-4 text-xs muted flex items-center gap-2"><Lock className="w-3.5 h-3.5" />{t('Shared without price — financial fields removed from this card.', 'مُشاركة بدون سعر — أُزيلت الحقول المالية من هذه البطاقة.')}</div>
       )}
 
-      <dl className="mt-5">
+      <div className="filigree mt-5" aria-hidden />
+      <dl>
         {fields.map((f) => <Row key={f.key} f={f} value={body.data[f.key]} cur={cur} />)}
       </dl>
 
@@ -99,7 +103,7 @@ const CardView = forwardRef<HTMLDivElement, Props>(function CardView({ card, ver
       )}
 
       <div className="mt-5 flex items-center justify-between text-[11px] muted">
-        <span className="num">{t('Issued', 'صدرت')} {date(body.iat)} · #{body.id}</span>
+        <span>{t('Issued', 'صدرت')} {date(body.iat)} · <bdi dir="ltr" className="num">#{body.id}</bdi></span>
         <span>CIREVE · {card.alg}</span>
       </div>
     </div>

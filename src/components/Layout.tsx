@@ -5,11 +5,11 @@ import { BrandMark } from './Brand'
 
 export default function Layout() {
   const { t, lang, setLang, theme, setTheme } = usePrefs()
-  const nav = 'text-sm px-3 py-1.5 rounded-full transition hover:text-[#E8C988]'
-  const active = ({ isActive }: { isActive: boolean }) => `${nav} ${isActive ? 'text-[#E8C988]' : ''}`
+  const nav = 'text-sm px-3 py-1.5 rounded-full transition hover:text-[color:var(--gold-ink)]'
+  const active = ({ isActive }: { isActive: boolean }) => `${nav} ${isActive ? 'text-[color:var(--gold-ink)]' : ''}`
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-20 backdrop-blur-md" style={{ background: 'color-mix(in srgb, var(--bg) 85%, transparent)', borderBottom: '1px solid var(--line)' }}>
+      <header className="sticky top-0 z-20 backdrop-blur-md" style={{ background: 'var(--header)', borderBottom: '1px solid var(--line)' }}>
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-2">
           <Link to="/" className="flex items-center gap-3 me-auto">
             <BrandMark size={38} />

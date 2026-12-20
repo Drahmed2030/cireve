@@ -44,7 +44,7 @@ function Sample({ id }: { id: TemplateId }) {
 
   if (!shown) return <div className="card-surface h-96" />
   return (
-    <div>
+    <div key={id} className="wave-in">
       <div className="flex items-center gap-2 mb-3 flex-wrap">
         <span className="text-sm font-semibold flex items-center gap-2"><TemplateIcon name={TEMPLATES[id].icon} /> {l(TEMPLATES[id].name)}</span>
         <span className="flex-1" />
@@ -64,20 +64,20 @@ export default function Home() {
       <section className="aurora" style={{ background: '#0D0C0B', color: '#FAF8F5' }}>
         <div className="max-w-6xl mx-auto px-4 pt-12 pb-16 grid md:grid-cols-2 gap-10 items-center">
           <div>
-            <div className="text-xs tracking-[.35em] uppercase" style={{ color: '#D4AF6A' }}>{t('Maison Seal · Private Occasion Folio', 'ختم الدار · مجلّد المناسبة الخاص')}</div>
-            <h1 className="font-display text-5xl sm:text-6xl leading-[1.05] mt-4">
+            <div className="text-xs tracking-[.35em] uppercase fade-up" style={{ color: '#D4AF6A' }}>{t('Maison Seal · Private Occasion Folio', 'ختم الدار · مجلّد المناسبة الخاص')}</div>
+            <h1 className="font-display text-5xl sm:text-6xl leading-[1.05] mt-4 fade-up" style={{ ['--i' as string]: 1 }}>
               {t('Every promise,', 'كل وعدٍ،')}<br /><span className="gold-text italic">{t('sealed in gold.', 'مختومٌ بالذهب.')}</span>
             </h1>
-            <p className="mt-5 text-lg max-w-lg" style={{ color: '#d8d1c6' }}>
+            <p className="mt-5 text-lg max-w-lg fade-up" style={{ color: '#d8d1c6', ['--i' as string]: 2 }}>
               {t('Valuations, fittings, trials and bespoke formulas — turned into tamper-proof keepsake cards that live in a link and on her device. No server. No account. No data collected.',
                 'تقييمات وبروفات وتجارب وتركيبات خاصة — تتحول إلى بطاقات تذكارية لا يمكن التلاعب بها، تعيش في رابط وعلى جهازها. بلا خادم. بلا حساب. بلا جمع بيانات.')}
             </p>
-            <div className="mt-8 flex gap-3 flex-wrap">
+            <div className="mt-8 flex gap-3 flex-wrap fade-up" style={{ ['--i' as string]: 3 }}>
               <Link to="/studio" className="btn btn-gold">{t('Launch Maison Studio', 'ابدأ استوديو الدار')} <ArrowRight className="w-4 h-4 rtl:rotate-180" /></Link>
               <Link to="/folio" className="btn" style={{ color: '#FAF8F5' }}>{t('Open My Folio', 'افتح مجلّدي')}</Link>
             </div>
           </div>
-          <HeroSeal />
+          <HeroSeal className="fade-up" />
         </div>
       </section>
 
@@ -104,12 +104,12 @@ export default function Home() {
       <section className="py-14" style={{ background: 'var(--bg2)' }}>
         <div className="max-w-6xl mx-auto px-4">
           <h2 className="font-display text-3xl text-center">{t('Other Occasion Maisons — one tap away', 'دور المناسبات الأخرى — بلمسة واحدة')}</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
-            {['couture', ...OTHERS].map((id) => {
+          <div className="flex flex-wrap justify-center gap-4 mt-8">
+            {['couture', ...OTHERS].map((id, i) => {
               const tp = TEMPLATES[id as TemplateId]
               return (
-                <Link key={id} to={`/studio?t=${id}`} className="panel p-5 hover:shadow-glow transition block">
-                  <TemplateIcon name={tp.icon} className="w-7 h-7 text-[#D4AF6A]" />
+                <Link key={id} to={`/studio?t=${id}`} className="panel p-5 block fade-up w-full sm:w-[calc(50%-.5rem)] lg:w-[calc(33.333%-.7rem)]" style={{ ['--i' as string]: i }}>
+                  <TemplateIcon name={tp.icon} className="w-7 h-7 gold-ink" />
                   <div className="font-display text-xl mt-3">{l(tp.name)}</div>
                   <div className="text-sm mt-1" style={{ color: 'var(--muted)' }}>{l(tp.tagline)}</div>
                 </Link>
@@ -121,7 +121,7 @@ export default function Home() {
 
       {/* CIRCLE */}
       <section className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <HeartHandshake className="w-8 h-8 mx-auto text-[#D4AF6A]" strokeWidth={1.25} />
+        <HeartHandshake className="w-8 h-8 mx-auto gold-ink" strokeWidth={1.25} />
         <h2 className="font-display text-4xl mt-4">{t('The Quiet Atelier Circle', 'دائرة التوصية الصامتة')}</h2>
         <p className="mt-4 text-lg" style={{ color: 'var(--muted)' }}>
           {t('Each Maison may quietly invite her to one or two partner houses in its city — a whisper at the foot of the card. Zero ads. Zero marketplace. 0% commission.',
@@ -140,7 +140,7 @@ export default function Home() {
         ].map(([I, h, p], i) => {
           const Icon = I as typeof ShieldCheck
           return (
-            <div key={i} className="panel p-5"><Icon className="w-6 h-6 text-[#D4AF6A]" strokeWidth={1.25} /><div className="font-display text-xl mt-3">{h as string}</div><p className="text-sm mt-1" style={{ color: 'var(--muted)' }}>{p as string}</p></div>
+            <div key={i} className="panel p-5"><Icon className="w-6 h-6 gold-ink" strokeWidth={1.25} /><div className="font-display text-xl mt-3">{h as string}</div><p className="text-sm mt-1" style={{ color: 'var(--muted)' }}>{p as string}</p></div>
           )
         })}
       </section>

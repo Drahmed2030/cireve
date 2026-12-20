@@ -13,8 +13,8 @@ export default {
         sage: '#4E6B5C',
       },
       fontFamily: {
-        display: ['"Cormorant Garamond"', '"Playfair Display"', 'Amiri', 'serif'],
-        serifalt: ['"Playfair Display"', 'serif'],
+        display: ['"Cormorant Garamond"', 'Amiri', 'serif'],
+        serifalt: ['Amiri', 'serif'],
         sans: ['Inter', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
         arabic: ['"IBM Plex Sans Arabic"', 'Inter', 'sans-serif'],
       },
