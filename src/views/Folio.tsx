@@ -4,6 +4,7 @@ import { BadgeCheck, ShieldAlert, Trash2, CalendarHeart, Check } from 'lucide-re
 import { usePrefs } from '../i18n'
 import TemplateIcon from '../components/TemplateIcon'
 import BackupPanel from '../components/BackupPanel'
+import AnniversaryStrip from '../components/AnniversaryStrip'
 import InstallPrompt from '../components/InstallPrompt'
 import { TEMPLATES } from '../schemas/templates'
 import { listFolio, removeFromFolio, getOccasionDate, setOccasionDate, type FolioEntry } from '../lib/vault'
@@ -73,6 +74,13 @@ export default function Folio() {
           <p className="text-sm mt-4" style={{ color: 'var(--muted)' }}>{t('Set your occasion date to reveal your personal ritual.', 'حدّدي تاريخ مناسبتك لتظهر طقوس العناية الخاصة بك.')}</p>
         )}
       </section>
+
+      {/* Anniversary Care Memory — one calm strip per held card */}
+      {items && items.length > 0 && (
+        <section className="mt-2">
+          {items.map((e) => <AnniversaryStrip key={e.id} body={e.card.body} occasion={e.card.body.data.eventDate ? undefined : occasion} />)}
+        </section>
+      )}
 
       {/* Cards */}
       <section className="mt-10">

@@ -19,6 +19,7 @@ export default function Layout() {
             <NavLink to="/directory" className={active}>{t('Maisons', 'الدليل')}</NavLink>
             <NavLink to="/studio" className={active}>{t('Maison Studio', 'استوديو الدار')}</NavLink>
             <NavLink to="/folio" className={active}>{t('My Folio', 'مجلّدي')}</NavLink>
+            <NavLink to="/pricing" className={active}>{t('Membership', 'الباقات')}</NavLink>
           </nav>
           <button className="btn !px-3 !py-2" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')} aria-label="language">
             <Languages className="w-4 h-4" /> {lang === 'en' ? 'العربية' : 'EN'}
@@ -31,6 +32,7 @@ export default function Layout() {
           <NavLink to="/directory" className={active}>{t('Maisons', 'الدليل')}</NavLink>
             <NavLink to="/studio" className={active}>{t('Maison Studio', 'استوديو الدار')}</NavLink>
           <NavLink to="/folio" className={active}>{t('My Folio', 'مجلّدي')}</NavLink>
+            <NavLink to="/pricing" className={active}>{t('Membership', 'الباقات')}</NavLink>
         </nav>
       </header>
       <main className="flex-1"><Outlet /></main>

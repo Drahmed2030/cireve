@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Compass, EyeOff, Eye, ShieldCheck, Smartphone, Lock, HeartHandshake, PenLine } from 'lucide-react'
+import { ArrowRight, Compass, Mail, Crown, EyeOff, Eye, ShieldCheck, Smartphone, Lock, HeartHandshake, PenLine } from 'lucide-react'
 import { usePrefs } from '../i18n'
 import { HeroSeal } from '../components/Brand'
 import CardView from '../components/CardView'
+import WaxEnvelope from '../components/WaxEnvelope'
 import TemplateIcon from '../components/TemplateIcon'
 import { TEMPLATES, OTHERS, ALL_IDS, demoData } from '../schemas/templates'
 import { generateMaisonKeys, verifyCard } from '../lib/crypto'
@@ -17,6 +18,7 @@ function Sample({ id }: { id: TemplateId }) {
   const [hide, setHide] = useState(false)
   const [tamper, setTamper] = useState(false)
   const [ok, setOk] = useState(true)
+  const [env, setEnv] = useState(0)
 
   useEffect(() => {
     let alive = true
@@ -48,10 +50,13 @@ function Sample({ id }: { id: TemplateId }) {
       <div className="flex items-center gap-2 mb-3 flex-wrap">
         <span className="text-sm font-semibold flex items-center gap-2"><TemplateIcon name={TEMPLATES[id].icon} /> {l(TEMPLATES[id].name)}</span>
         <span className="flex-1" />
+        <button className="btn !py-1.5 !text-xs" onClick={() => setEnv((n) => n + 1)}><Mail className="w-3.5 h-3.5" /> {t('Preview Wax Envelope', 'جرّب ظرف الختم الشمعي')}</button>
         <button className="btn !py-1.5 !text-xs" onClick={() => setHide(!hide)}>{hide ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />} {hide ? t('Show price', 'إظهار السعر') : t('Hide price', 'إخفاء السعر')}</button>
         <button className="btn !py-1.5 !text-xs" onClick={() => setTamper(!tamper)}><PenLine className="w-3.5 h-3.5" /> {tamper ? t('Undo edit', 'تراجع') : t('Try altering 1 digit', 'جرّب تعديل رقم واحد')}</button>
       </div>
-      <CardView card={shown} verified={ok} />
+      {env > 0
+        ? <WaxEnvelope key={env} maison={shown.body.maison} category={shown.body.t}><CardView card={shown} verified={ok} /></WaxEnvelope>
+        : <CardView card={shown} verified={ok} />}
     </div>
   )
 }
@@ -75,6 +80,7 @@ export default function Home() {
             <div className="mt-8 flex gap-3 flex-wrap fade-up" style={{ ['--i' as string]: 3 }}>
               <Link to="/studio" className="btn btn-gold">{t('Launch Maison Studio', 'ابدأ استوديو الدار')} <ArrowRight className="w-4 h-4 rtl:rotate-180" /></Link>
               <Link to="/folio" className="btn" style={{ color: '#FAF8F5' }}>{t('Open My Folio', 'افتح مجلّدي')}</Link>
+              <Link to="/pricing" className="btn" style={{ color: '#D4AF6A' }}><Crown className="w-4 h-4" /> {t('Founders Circle · Membership', 'دائرة المؤسسين · الباقات')}</Link>
             </div>
           </div>
           <HeroSeal className="fade-up" />

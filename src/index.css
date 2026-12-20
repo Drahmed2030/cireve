@@ -83,3 +83,14 @@ body, header, section, footer { transition: background-color .5s ease-out, color
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .card-hover:hover, a.panel:hover { transform: none; }
 }
+
+/* Wax-seal envelope */
+.env { position: relative; width: min(100%, 22rem); aspect-ratio: 4 / 3; margin: 1rem auto 0; perspective: 900px; filter: drop-shadow(0 18px 40px rgba(232,201,136,.25)); }
+.env-back, .env-body { position: absolute; inset: 0; border-radius: .9rem; border: 1px solid var(--line); }
+.env-back { background: var(--bg2); }
+.env-body { background: var(--card); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1.1rem; color: var(--card-ink); z-index: 1; }
+.env-body .env-text { position: relative; z-index: 1; }
+.env-flap { position: absolute; inset: 0 0 auto 0; height: 58%; transform-origin: top center; transition: transform .9s cubic-bezier(.4,.1,.2,1); backface-visibility: hidden; background: linear-gradient(160deg, var(--bg2), var(--card)); border: 1px solid var(--line); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.env-seal { position: absolute; left: 50%; top: 58%; width: 5.25rem; height: 5.25rem; border-radius: 9999px; z-index: 4; transition: opacity .7s ease-out, transform .7s ease-out; }
+@keyframes envPulse { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 22px rgba(243,223,174,1)) brightness(1.2); } }
+@media (prefers-reduced-motion: no-preference) { .env-pulse { animation: envPulse .65s ease-in-out; } }
