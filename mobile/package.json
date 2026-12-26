@@ -28,6 +28,7 @@
     "@fontsource/amiri": "^5.2.0",
     "@fontsource/cormorant-garamond": "^5.2.0",
     "@fontsource/ibm-plex-sans-arabic": "^5.2.0",
+    "html-to-image": "^1.11.13",
     "idb-keyval": "^6.3.0",
     "jsqr": "^1.4.0",
     "lucide-react": "^1.94.0",
