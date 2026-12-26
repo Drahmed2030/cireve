@@ -14,11 +14,12 @@ import type { CardValue, MaisonProfile, SignedCard, StoredKeys, TemplateId } fro
 import * as haptics from '../native/haptics'
 import { printCard, shareLink } from '../native/share'
 import { SHARE_ORIGIN } from '../native/config'
+import { draftToJewelryData, type LoupeSealDraft } from '../core/lib/loupe'
 import type { Notify } from '../App'
 
 const DEFAULT_PROFILE: MaisonProfile = { name: '', city: '', goldRate: 312, currency: 'SAR', circle: [] }
 
-export default function Counter({ notify }: { notify: Notify }) {
+export default function Counter({ notify, loupeDraft, onLoupeDraftUsed }: { notify: Notify; loupeDraft?: LoupeSealDraft | null; onLoupeDraftUsed?: () => void }) {
   const { t, l, lang } = usePrefs()
   const [profile, setProfile] = useState<MaisonProfile>(DEFAULT_PROFILE)
   const [keys, setKeys] = useState<StoredKeys | null>(null)
@@ -52,6 +53,17 @@ export default function Counter({ notify }: { notify: Notify }) {
     return { full: shareUrl(SHARE_ORIGIN, encodeCard(issued)), free: shareUrl(SHARE_ORIGIN, encodeCard(issued, { hidePrice: true })) }
   }, [issued])
   const link = links ? (hide ? links.free : links.full) : ''
+
+  // 1-tap bridge from the 3D Atelier Loupe: prefill the jewelry card, ready for the wax seal.
+  useEffect(() => {
+    if (!loupeDraft) return
+    setTid('jewelry')
+    setData(draftToJewelryData(loupeDraft))
+    setIssued(null)
+    notify(t('Loupe inspection ready — review and stamp the wax seal.', 'فحص العدسة جاهز — راجعيه واختمي بالشمع.'))
+    onLoupeDraftUsed?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loupeDraft])
 
   const pick = (id: TemplateId) => { void haptics.tap(); setTid(id); setData({}); setIssued(null) }
 

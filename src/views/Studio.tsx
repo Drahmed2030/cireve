@@ -14,6 +14,7 @@ import { printCard, saveCardPng } from '../lib/export'
 import { CITIES, type DirectoryEntry } from '../data/directory'
 import { searchDirectory } from '../lib/directory'
 import * as vault from '../lib/vault'
+import { draftToJewelryData, takeLoupeDraft } from '../lib/loupe'
 import type { CardValue, MaisonProfile, SignedCard, StoredKeys, TemplateId } from '../lib/types'
 
 const DEFAULT_PROFILE: MaisonProfile = { name: '', city: '', goldRate: 312, currency: 'SAR', circle: [] }
@@ -161,6 +162,11 @@ export default function Studio() {
       setKeys((await vault.getKeys()) ?? null)
       setHistory(await vault.listIssued())
     })().catch(() => setError(t('Local storage is unavailable in this browser mode.', 'التخزين المحلي غير متاح في وضع المتصفح هذا.')))
+    // 1-tap bridge from the 3D Atelier Loupe: prefill the jewelry card for the wax seal.
+    if (params.get('loupe') === '1') {
+      const d = takeLoupeDraft()
+      if (d) { setTid('jewelry'); setData(draftToJewelryData(d)); setIssued(null) }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

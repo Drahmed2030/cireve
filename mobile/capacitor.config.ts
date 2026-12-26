@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'com.cireve.app',
+  appId: 'com.aureliadigital.cireve',
   appName: 'CIREVE',
   webDir: 'dist',
   backgroundColor: '#0F1115',

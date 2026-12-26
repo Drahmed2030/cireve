@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { Moon, Sun, Languages } from 'lucide-react'
 import { usePrefs } from '../i18n'
 import { BrandMark } from './Brand'
+import SignatureIntro from './SignatureIntro'
 
 export default function Layout() {
   const { t, lang, setLang, theme, setTheme } = usePrefs()
@@ -9,6 +10,7 @@ export default function Layout() {
   const active = ({ isActive }: { isActive: boolean }) => `${nav} ${isActive ? 'text-[color:var(--gold-ink)]' : ''}`
   return (
     <div className="min-h-screen flex flex-col">
+      <SignatureIntro />
       <header className="sticky top-0 z-20 backdrop-blur-md" style={{ background: 'var(--header)', borderBottom: '1px solid var(--line)' }}>
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-2">
           <Link to="/" className="flex items-center gap-3 me-auto">
@@ -18,6 +20,7 @@ export default function Layout() {
           <nav className="hidden sm:flex items-center">
             <NavLink to="/directory" className={active}>{t('Maisons', 'الدليل')}</NavLink>
             <NavLink to="/studio" className={active}>{t('Maison Studio', 'استوديو الدار')}</NavLink>
+            <NavLink to="/loupe" className={active}>{t('3D Loupe', 'العدسة 3D')}</NavLink>
             <NavLink to="/folio" className={active}>{t('My Folio', 'مجلّدي')}</NavLink>
             <NavLink to="/pricing" className={active}>{t('Membership', 'الباقات')}</NavLink>
           </nav>
@@ -31,6 +34,7 @@ export default function Layout() {
         <nav className="sm:hidden flex justify-center gap-2 pb-2">
           <NavLink to="/directory" className={active}>{t('Maisons', 'الدليل')}</NavLink>
             <NavLink to="/studio" className={active}>{t('Maison Studio', 'استوديو الدار')}</NavLink>
+          <NavLink to="/loupe" className={active}>{t('3D Loupe', 'العدسة 3D')}</NavLink>
           <NavLink to="/folio" className={active}>{t('My Folio', 'مجلّدي')}</NavLink>
             <NavLink to="/pricing" className={active}>{t('Membership', 'الباقات')}</NavLink>
         </nav>

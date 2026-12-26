@@ -1,0 +1,179 @@
+# CIREVE iOS TestFlight Build & Upload (GitHub Actions macOS 26 runner, Xcode 26)
+# Mirrors the proven CALIPRA / TALARIVE path: automatic cloud signing with the App Store Connect API key,
+# using ONLY 4 GitHub Encrypted Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_BASE64, APPLE_TEAM_ID.
+# The native Capacitor app lives in mobile/.
+name: iOS TestFlight Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_testflight:
+        description: Upload signed IPA directly to TestFlight
+        type: boolean
+        default: true
+      bundle_id_confirmed:
+        description: Confirm bundle id com.aureliadigital.cireve
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CIREVE_BUNDLE_ID: com.aureliadigital.cireve
+  CIREVE_BUILD_NUMBER: ${{ github.run_number }}
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  build-and-upload:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest Xcode 26+
+        working-directory: .
+        run: |
+          ls -d /Applications/Xcode*.app
+          LATEST_XCODE=$(ls -d /Applications/Xcode_2*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$LATEST_XCODE" ]; then
+            sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          fi
+          xcodebuild -version
+          xcodebuild -showsdks | grep iphoneos
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify tests & build offline app bundle
+        run: |
+          npx tsc --noEmit
+          npm test
+          npm run build
+
+      - name: Sync Capacitor iOS project
+        run: npx cap sync ios
+
+      - name: Verify bundle id and bilingual Info.plist usage descriptions
+        run: |
+          grep -q "PRODUCT_BUNDLE_IDENTIFIER = ${CIREVE_BUNDLE_ID};" ios/App/App.xcodeproj/project.pbxproj
+          grep -q "appId: '${CIREVE_BUNDLE_ID}'" capacitor.config.ts
+          for KEY in NSCameraUsageDescription NSFaceIDUsageDescription NSPhotoLibraryUsageDescription NSCalendarsUsageDescription; do
+            V=$(/usr/libexec/PlistBuddy -c "Print :${KEY}" ios/App/App/Info.plist)
+            echo "$V" | grep -q "CIREVE" || { echo "::error::${KEY} missing English text"; exit 1; }
+            echo "$V" | grep -q "يستخدم\|يتيح\|يضيف" || { echo "::error::${KEY} missing Arabic text"; exit 1; }
+          done
+          test "$(/usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" ios/App/App/Info.plist)" = "false"
+          test "$(/usr/libexec/PlistBuddy -c "Print :NSPrivacyTracking" ios/App/App/PrivacyInfo.xcprivacy)" = "false"
+          echo "Bundle id ${CIREVE_BUNDLE_ID}, bilingual permission strings and privacy manifest verified."
+
+      - name: Build unsigned archive (dry run)
+        if: ${{ !inputs.upload_testflight }}
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/CIREVE.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive
+          ls -d build/CIREVE.xcarchive
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" build/CIREVE.xcarchive/Products/Applications/App.app/Info.plist
+          ls build/CIREVE.xcarchive/Products/Applications/App.app/PrivacyInfo.xcprivacy
+          echo "Unsigned CIREVE archive built successfully (dry run, nothing uploaded)."
+
+      - name: Require confirmed bundle id before any TestFlight upload
+        if: ${{ inputs.upload_testflight }}
+        env:
+          BUNDLE_ID_CONFIRMED: ${{ inputs.bundle_id_confirmed }}
+        run: |
+          if [ "$BUNDLE_ID_CONFIRMED" != "true" ]; then
+            echo "::error::bundle_id_confirmed must be true before uploading ${CIREVE_BUNDLE_ID} to TestFlight."
+            exit 1
+          fi
+          echo "Bundle id ${CIREVE_BUNDLE_ID} confirmed for TestFlight upload."
+
+      - name: Archive & upload to TestFlight (ASC automatic cloud signing)
+        if: ${{ inputs.upload_testflight && inputs.bundle_id_confirmed }}
+        working-directory: mobile/ios/App
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$ASC_KEY_ID" || { echo "::error::Missing ASC_KEY_ID secret"; exit 1; }
+          test -n "$ASC_ISSUER_ID" || { echo "::error::Missing ASC_ISSUER_ID secret"; exit 1; }
+          test -n "$ASC_KEY_BASE64" || { echo "::error::Missing ASC_KEY_BASE64 secret"; exit 1; }
+          test -n "$APPLE_TEAM_ID" || { echo "::error::Missing APPLE_TEAM_ID secret"; exit 1; }
+
+          KEY_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          echo "$ASC_KEY_BASE64" | base64 --decode > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $CIREVE_BUILD_NUMBER" App/Info.plist
+
+          cat <<PLIST > "$RUNNER_TEMP/ExportOptions.plist"
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>destination</key>
+            <string>upload</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>teamID</key>
+            <string>${APPLE_TEAM_ID}</string>
+          </dict>
+          </plist>
+          PLIST
+
+          # Archive unsigned, exactly like TALARIVE / CALIPRA; signing happens during export with the ASC API key.
+          xcodebuild \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/CIREVE.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive
+
+          xcodebuild \
+            -exportArchive \
+            -archivePath "$RUNNER_TEMP/CIREVE.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Cleanup temporary signing material
+        if: always()
+        working-directory: .
+        run: |
+          rm -f "$RUNNER_TEMP"/AuthKey_*.p8 "$RUNNER_TEMP/ExportOptions.plist" 2>/dev/null || true

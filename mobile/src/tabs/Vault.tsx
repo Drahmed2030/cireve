@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ScanFace, Fingerprint, Lock, Trash2, Camera as CameraIcon, KeyRound, Plus, Download, Upload, IdCard, Images, FlaskConical, Archive } from 'lucide-react'
+import { ScanFace, Fingerprint, ShieldCheck, Lock, Trash2, Camera as CameraIcon, KeyRound, Plus, Download, Upload, IdCard, Images, FlaskConical, Archive } from 'lucide-react'
 import { usePrefs } from '../i18n'
 import CardView from '../components/CardView'
 import PinPad from '../components/PinPad'
@@ -24,6 +24,12 @@ export default function Vault({ notify, rev }: { notify: Notify; rev: number }) 
   const [pinErr, setPinErr] = useState(false)
   const [firstPin, setFirstPin] = useState<string | null>(null)
   const [section, setSection] = useState<Section>('cards')
+  // Face ID / biometric vault lock preference (device-local). PIN always remains the fallback.
+  const [bioLock, setBioLock] = useState<boolean>(() => { try { return localStorage.getItem('cireve.vault.biometric') !== 'off' } catch { return true } })
+  const toggleBioLock = () => {
+    void haptics.tick()
+    setBioLock((v) => { const n = !v; try { localStorage.setItem('cireve.vault.biometric', n ? 'on' : 'off') } catch { /* private mode */ } return n })
+  }
 
   useEffect(() => {
     (async () => {
@@ -40,7 +46,7 @@ export default function Vault({ notify, rev }: { notify: Notify; rev: number }) 
     const r = await authenticate(t('Unlock your private Vault', 'افتحي خزنتك الخاصة'), t('Use PIN', 'استخدام الرمز'))
     if (r === 'ok') { void haptics.success(); setGate('open') } else if (r === 'failed') { void haptics.warning(); notify(t('Biometric check failed — use your PIN.', 'فشل التحقق الحيوي — استخدمي الرمز.'), 'error') }
   }, [notify, t])
-  useEffect(() => { if (gate === 'locked' && bio.available) void unlockBio() }, [gate, bio.available, unlockBio])
+  useEffect(() => { if (gate === 'locked' && bio.available && bioLock) void unlockBio() }, [gate, bio.available, bioLock, unlockBio])
 
   async function onPin(p: string) {
     setPinErr(false)
@@ -87,6 +93,20 @@ export default function Vault({ notify, rev }: { notify: Notify; rev: number }) 
       {section === 'photos' && <Photos notify={notify} />}
       {section === 'formulas' && <Formulas pin={pin} setPin={setPin} notify={notify} />}
       {section === 'backup' && <Backup notify={notify} />}
+      <div className="panel p-3 flex items-center gap-3">
+        <ShieldCheck className="w-5 h-5 gold-ink shrink-0" strokeWidth={1.4} />
+        <div className="flex-1 text-sm">
+          <div className="font-semibold">{t('Face ID vault lock', 'قفل الخزنة بالوجه')}</div>
+          <div className="text-xs" style={{ color: 'var(--muted)' }}>
+            {bio.available
+              ? t('Unlock with Face ID / biometrics. Your PIN always works as a fallback.', 'افتحي بالوجه / البصمة. رمزكِ يعمل دائماً كبديل.')
+              : t('Biometrics are available in the iPhone & Android app. On this browser the vault stays protected by your PIN.', 'القفل الحيوي متاح في تطبيق الآيفون والأندرويد. في المتصفح تبقى الخزنة محمية برمزكِ.')}
+          </div>
+        </div>
+        <button role="switch" aria-checked={bioLock} aria-label={t('Face ID vault lock', 'قفل الخزنة بالوجه')} className="chip !px-3" onClick={toggleBioLock}>
+          {bioLock ? t('On', 'مفعّل') : t('Off', 'متوقف')}
+        </button>
+      </div>
     </div>
   )
 }

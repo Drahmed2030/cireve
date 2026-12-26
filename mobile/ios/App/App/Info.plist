@@ -28,11 +28,20 @@
 		<false/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>CIREVE uses the camera to scan sealed Maison QR cards and capture private before/after fitting or formula reference photos stored only on your device.</string>
+	<string>CIREVE uses the camera to scan sealed Maison QR cards and capture private fitting or formula reference photos stored only on your device. | يستخدم CIREVE الكاميرا لمسح بطاقات الدور المختومة والتقاط صور مرجعية خاصة للبروفة أو التركيبة تُحفظ على جهازك فقط.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>CIREVE uses Face ID to protect your private Formula Vault, saved bridal cards, and Maison signing keys.</string>
+	<string>CIREVE uses Face ID to protect your private Formula Vault, saved cards, and Maison signing keys. | يستخدم CIREVE بصمة الوجه (Face ID) لحماية خزنة التركيبات الخاصة وبطاقاتك المحفوظة ومفاتيح توقيع الدار.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>CIREVE lets you select a QR code or fitting reference photo to verify or store privately on your device.</string>
+	<string>CIREVE lets you select a QR code or fitting reference photo to verify or store privately on your device. | يتيح لكِ CIREVE اختيار صورة رمز QR أو صورة مرجعية للبروفة للتحقق منها أو حفظها بخصوصية على جهازك.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>CIREVE adds your private occasion and care-ritual reminders to your calendar only when you choose to. Nothing is uploaded. | يضيف CIREVE تذكيرات مناسبتك وطقوس العناية الخاصة إلى تقويمك فقط عندما تختارين ذلك. لا يُرفع أي شيء.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>CIREVE adds your private occasion and care-ritual reminders to your calendar only when you choose to. Nothing is uploaded. | يضيف CIREVE تذكيرات مناسبتك وطقوس العناية الخاصة إلى تقويمك فقط عندما تختارين ذلك. لا يُرفع أي شيء.</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ar</string>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UILaunchStoryboardName</key>

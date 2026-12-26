@@ -1,4 +1,4 @@
-# CIREVE — native companion app (`com.cireve.app`)
+# CIREVE — native companion app (`com.aureliadigital.cireve`)
 
 Capacitor 9 (iOS + Android) · Vite · React 19 · TypeScript · Tailwind. A mobile-native 5-tab companion
 (Counter · Scan · Vault · Rituals · Maisons) — not a wrapped website: no landing hero, no pricing/subscription

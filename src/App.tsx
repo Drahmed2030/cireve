@@ -6,6 +6,7 @@ import Viewer from './views/Viewer'
 import Folio from './views/Folio'
 import Directory from './views/Directory'
 import Pricing from './views/Pricing'
+import Loupe from './views/Loupe'
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="/p" element={<Viewer />} />
         <Route path="/directory" element={<Directory />} />
         <Route path="/folio" element={<Folio />} />
+        <Route path="/loupe" element={<Loupe />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="*" element={<Home />} />
       </Route>

@@ -127,3 +127,22 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font-siz
   .print-qr { display: block; margin: 8mm auto 0; width: 46mm; height: 46mm; }
   .print-foot { text-align: center; font-size: 9pt; color: #555; margin-top: 4mm; letter-spacing: .12em; text-transform: uppercase; }
 }
+/* ---- Aurelia Digital signature intro ---- */
+.sig-intro { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; background: radial-gradient(ellipse at 50% 42%, #1a1c22 0%, #0b0c10 55%, #050507 100%); opacity: 1; transition: opacity .32s ease-out; cursor: pointer; }
+.sig-intro-out { opacity: 0; pointer-events: none; }
+.sig-crest { filter: drop-shadow(0 0 26px rgba(232,201,136,.45)); }
+.sig-word { font-size: 2.4rem; letter-spacing: .42em; padding-inline-start: .42em; background: linear-gradient(120deg,#9c7a3c,#e8c988 40%,#d4af6a 60%,#b88f4a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sig-line { width: 5.5rem; height: 1px; background: linear-gradient(90deg, transparent, #e8c988, transparent); }
+.sig-by { font-size: .72rem; letter-spacing: .34em; text-transform: uppercase; color: #d4af6a; opacity: .85; }
+@media (prefers-reduced-motion: no-preference) {
+  .sig-crest { animation: sigRise .9s cubic-bezier(.2,.7,.2,1) both; }
+  .sig-word { animation: sigRise .9s .12s cubic-bezier(.2,.7,.2,1) both; }
+  .sig-by { animation: sigRise .9s .24s cubic-bezier(.2,.7,.2,1) both; }
+}
+@keyframes sigRise { from { opacity: 0; transform: translateY(10px) scale(.96); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* ---- 3D Atelier Loupe ---- */
+.loupe-stage { width: 100%; aspect-ratio: 1 / 1; max-height: 62vh; background: radial-gradient(ellipse at 50% 35%, #1c1e25 0%, #0d0e12 60%, #070709 100%); cursor: grab; }
+.loupe-stage:active { cursor: grabbing; }
+.loupe-ctrl { background: rgba(15,17,21,.72) !important; color: #f3dfae !important; backdrop-filter: blur(8px); }
+.loupe-range { accent-color: #d4af6a; height: 2rem; }
